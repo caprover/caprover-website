@@ -34,7 +34,24 @@ CapRover 的 One-Click 模板支持 Docker Compose 服务配置的一个**子集
 
 - `command` 覆盖镜像默认的 `CMD`。
 - `entrypoint` 覆盖镜像的 `ENTRYPOINT`。
-- 两者均支持字符串或字符串列表；省略字段或使用 `null` 时继承默认值。Docker Swarm 不支持部分空值覆盖配置。
+- 两者均支持字符串或字符串列表。字符串会根据引号和转义规则拆分为参数；列表则保留各参数的边界。
+- 省略字段或使用 `null` 时继承镜像默认值，但当 `entrypoint` 非 null 且 `command` 被省略或为 `null` 时，镜像默认的 `CMD` 不会被继承。
+
+Compose 字符串不会隐式调用 shell。若要使用 `&&` 等 shell 运算符，请显式指定 shell：
+
+```yaml
+services:
+  worker:
+    image: alpine:3.22
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["echo ready && exec sleep 3600"]
+```
+
+Docker Swarm 限制了使用 `[]` 或 `''` 清除镜像默认值的方式：
+
+- 空的 `entrypoint` 必须搭配非空的 `command`。
+- 空的 `command` 必须搭配非空的 `entrypoint`。
+- 不能同时清空两个字段。CapRover 会在创建应用之前拒绝不支持的组合。
 
 使用 `captainVersion: 4` 或更早版本的 One-Click 模板保留原有行为：`command` 覆盖镜像的入口点，而 `entrypoint` 会被忽略。已部署的应用保留现有配置。
 

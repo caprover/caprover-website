@@ -34,7 +34,24 @@ A partir de CapRover 1.17.0, las importaciones directas de Compose y las plantil
 
 - `command` sustituye el `CMD` predeterminado de la imagen.
 - `entrypoint` sustituye el `ENTRYPOINT` de la imagen.
-- Ambos admiten una cadena o una lista de cadenas; los valores omitidos o `null` heredan los valores predeterminados. Docker Swarm no admite algunos overrides vacíos.
+- Ambos admiten una cadena o una lista de cadenas. Las cadenas se dividen en argumentos respetando las comillas y los caracteres de escape; las listas conservan los límites de cada argumento.
+- Un campo omitido o `null` hereda el valor predeterminado de la imagen, salvo que un `entrypoint` distinto de null suprime el `CMD` predeterminado de la imagen si `command` se omite o es `null`.
+
+Las cadenas de Compose no invocan un shell de forma implícita. Para utilizar operadores del shell como `&&`, selecciona un shell explícitamente:
+
+```yaml
+services:
+  worker:
+    image: alpine:3.22
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["echo ready && exec sleep 3600"]
+```
+
+Docker Swarm limita qué valores predeterminados de la imagen se pueden eliminar mediante `[]` o `''`:
+
+- Un `entrypoint` vacío requiere un `command` no vacío.
+- Un `command` vacío requiere un `entrypoint` no vacío.
+- No se permite vaciar ambos campos. CapRover rechaza las combinaciones incompatibles antes de crear las aplicaciones.
 
 Las plantillas One-Click con `captainVersion: 4` o anterior conservan el comportamiento histórico: `command` sustituye el punto de entrada de la imagen y `entrypoint` se ignora. Las aplicaciones ya desplegadas conservan su configuración existente.
 

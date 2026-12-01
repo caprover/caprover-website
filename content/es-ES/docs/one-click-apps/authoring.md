@@ -13,3 +13,9 @@ slug: /one-click-apps/authoring
 
 - Para nombres de campos y tipos exactos, consulta el [esquema de One-Click Apps](../reference/one-click-schema.md) y el [repositorio actual de one-click-apps](https://github.com/caprover/one-click-apps).
 - El catálogo es dinámico: evita documentar una lista fija de aplicaciones como si su disponibilidad estuviera garantizada.
+
+## Versiones de plantilla
+
+- Usa `captainVersion: 5` con CapRover 1.17.0 y versiones posteriores. Al migrar una plantilla v4, revisa cada `command` según el comportamiento de arranque de la imagen. Mueve a `entrypoint` los overrides intencionados del punto de entrada y conserva en `command` los argumentos destinados al punto de entrada de la imagen. Consulta la [semántica de arranque de Compose](../deployments/other/docker-compose.md).
+- Para el catálogo oficial, mantén las plantillas y los logos en `public/v5`. El build genera los catálogos anteriores; sigue las [instrucciones del repositorio](https://github.com/caprover/one-click-apps#readme) sobre los metadatos `caproverLegacyStartup`, que se utilizan solo durante el build. Realiza las pruebas con la plantilla generada para la versión de CapRover de destino.
+- Los repositorios de terceros pueden conservar las plantillas v4. CapRover 1.17.0 da preferencia a v5 y recurre a v4 cuando el endpoint del catálogo v5 devuelve HTTP 404.
