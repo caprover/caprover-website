@@ -34,7 +34,24 @@ Starting with CapRover 1.17.0, direct Compose imports and One-Click templates wi
 
 - `command` overrides the image's default `CMD`.
 - `entrypoint` overrides the image's `ENTRYPOINT`.
-- Both accept a string or a list of strings; omitted or `null` values inherit defaults. Some empty overrides are unsupported by Docker Swarm.
+- Both accept a string or a list of strings. Strings are split into arguments with quoting and escaping; lists preserve argument boundaries.
+- An omitted field or `null` inherits the image default, except that a non-null `entrypoint` suppresses the image's default `CMD` when `command` is omitted or `null`.
+
+Compose strings do not implicitly invoke a shell. To use shell operators such as `&&`, explicitly select a shell:
+
+```yaml
+services:
+  worker:
+    image: alpine:3.22
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["echo ready && exec sleep 3600"]
+```
+
+Docker Swarm limits which image defaults can be cleared with `[]` or `''`:
+
+- An empty `entrypoint` requires a non-empty `command`.
+- An empty `command` requires a non-empty `entrypoint`.
+- Clearing both fields is rejected. CapRover rejects unsupported combinations before creating apps.
 
 One-Click templates with `captainVersion: 4` or earlier retain legacy behavior: `command` overrides the image entrypoint and `entrypoint` is ignored. Previously deployed apps keep their existing configuration.
 

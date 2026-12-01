@@ -13,3 +13,9 @@ slug: /one-click-apps/authoring
 
 - 精确的字段名称和类型请参考 [One-Click App Schema](../reference/one-click-schema.md)及当前 [one-click-apps 仓库](https://github.com/caprover/one-click-apps)。
 - 应用目录会动态变化，不要在文档中保证某个固定应用列表始终可用。
+
+## 模板版本
+
+- 在 CapRover 1.17.0 及更新版本中使用 `captainVersion: 5`。迁移 v4 模板时，应根据镜像的启动行为逐一检查 `command`。将有意覆盖入口点的配置移至 `entrypoint`，将传递给镜像入口点的参数保留在 `command` 中。参阅 [Compose 启动语义](../deployments/other/docker-compose.md)。
+- 对于官方应用目录，请在 `public/v5` 下维护模板和图标。构建过程会生成旧版本目录；请按照[仓库说明](https://github.com/caprover/one-click-apps#readme)配置仅在构建时使用的 `caproverLegacyStartup` 元数据。测试时使用针对目标 CapRover 版本生成的模板。
+- 第三方仓库可以继续保留 v4 模板。CapRover 1.17.0 优先使用 v5，当 v5 目录的接口返回 HTTP 404 时回退至 v4。
