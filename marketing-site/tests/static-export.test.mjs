@@ -115,6 +115,17 @@ test("exports complete localized website routes", async () => {
     assert.match(homepage, /class="vps-compatibility"/);
     assert.match(homepage, /class="one-click-search-input"/);
     assert.match(homepage, /class="one-click-grid"/);
+    assert(
+      homepage.includes(
+        'href="https://github.com/caprover/one-click-apps/tree/master/public/v5/apps"',
+      ),
+    );
+    assert(
+      homepage.includes(
+        'href="https://github.com/caprover/one-click-apps/blob/master/public/v5/apps/postgres.yml"',
+      ),
+    );
+    assert.doesNotMatch(homepage, /public\/v4\/apps/);
     assert.doesNotMatch(homepage, /homepage-assets\/one-click\/[^"']+\.png/);
     assert.match(homepage, /class="control-cards"/);
     assert.match(homepage, /class="architecture-strip"/);
