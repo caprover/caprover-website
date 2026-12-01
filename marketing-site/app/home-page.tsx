@@ -26,7 +26,7 @@ const SLACK =
   "https://join.slack.com/t/caprover/shared_invite/zt-3lmngygtv-MOIiGy~LHkZ6S8sbYYqTDA";
 const LIVE_DEMO = "https://captain.server.demo.caprover.com/?demo=true";
 const ONE_CLICK_CATALOG_URL =
-  "https://github.com/caprover/one-click-apps/tree/master/public/v4/apps";
+  "https://github.com/caprover/one-click-apps/tree/master/public/v5/apps";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const ASSET_PATH = "/homepage-assets";
 
