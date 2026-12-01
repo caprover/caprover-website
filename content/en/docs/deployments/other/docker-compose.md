@@ -8,7 +8,7 @@ slug: /deployments/other/docker-compose
 - Open **Apps → Docker Compose**, paste the YAML, review the generated apps, and deploy.
 - Check each app's HTTP port, environment variables, persistent data, and exposed ports afterward.
 
-- The current parser recognizes `image`, `environment`, `ports`, `volumes`, `depends_on`, `hostname`, `cap_add`, and `command`.
+- The current parser recognizes `image`, `environment`, `ports`, `volumes`, `depends_on`, `hostname`, `cap_add`, `command`, and `entrypoint` (since CapRover 1.17.0).
 - Other Compose fields are ignored.
 - In particular, do not assume `build`, custom `networks`, `secrets`, `configs`, `deploy`, `restart`, or `container_name` behaves like `docker compose`.
 
@@ -22,12 +22,21 @@ CapRover's One-Click format accepts a **subset** of Docker Compose service setti
 
 | Service key | Supported input |
 | --- | --- |
-| `image`, `command`, `hostname`, `cap_add` | Image and selected container options. |
+| `image`, `hostname`, `cap_add` | Image and selected container options. |
+| `command`, `entrypoint` | Startup overrides; see version-specific behavior below. |
 | `volumes` | Short `source:target` strings or objects with `type` (`volume` or `bind`), `source`, and `target`. Short-form `:ro` is ignored and long-form `read_only: true` is rejected. |
 | `ports` | `HOST:CONTAINER`, `HOST:CONTAINER/tcp`, `HOST:CONTAINER/udp` strings or objects with `published`, `target`, optional `protocol` (`tcp` or `udp`), and optional `mode` (`ingress` or `host`). Without a protocol, CapRover publishes both TCP and UDP. |
 | `environment` | A map of scalar values or a list of `KEY=value` strings. Bare keys and null values are omitted. |
 | `depends_on` | Service-name array used to order One-Click deployment. |
 | `caproverExtra` | CapRover extension for `dockerfileLines`, `containerHttpPort`, `notExposeAsWebApp`, and `websocketSupport`. |
+
+Starting with CapRover 1.17.0, direct Compose imports and One-Click templates with `captainVersion: 5` use standard Docker Compose startup semantics:
+
+- `command` overrides the image's default `CMD`.
+- `entrypoint` overrides the image's `ENTRYPOINT`.
+- Both accept a string or a list of strings; omitted or `null` values inherit defaults. Some empty overrides are unsupported by Docker Swarm.
+
+One-Click templates with `captainVersion: 4` or earlier retain legacy behavior: `command` overrides the image entrypoint and `entrypoint` is ignored. Previously deployed apps keep their existing configuration.
 
 - The deployment helper maps these values into apps and converts selected additional Compose options to a service override.
 - Check the exact behavior in [OneClickAppDeploymentHelper.ts](https://github.com/caprover/caprover/blob/master/src/user/oneclick/OneClickAppDeploymentHelper.ts) and test templates in a disposable installation.
