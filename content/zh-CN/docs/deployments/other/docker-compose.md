@@ -8,7 +8,7 @@ slug: /deployments/other/docker-compose
 - 打开 **Apps → Docker Compose**，粘贴 YAML，检查生成的应用后再部署。
 - 部署后，逐一确认应用的 HTTP 端口、环境变量、持久化数据和对外开放的端口。
 
-- 当前解析器支持 `image`、`environment`、`ports`、`volumes`、`depends_on`、`hostname`、`cap_add` 和 `command`。
+- 当前解析器支持 `image`、`environment`、`ports`、`volumes`、`depends_on`、`hostname`、`cap_add`、`command` 和 `entrypoint`（自 CapRover 1.17.0 起）。
 - 其他 Compose 字段会被忽略。
 - 尤其需要注意：`build`、自定义 `networks`、`secrets`、`configs`、`deploy`、`restart`、`container_name` 等字段的行为不能直接按 `docker compose` 推断。
 
@@ -22,12 +22,21 @@ CapRover 的 One-Click 模板支持 Docker Compose 服务配置的一个**子集
 
 | 服务配置项 | 支持的内容 |
 | --- | --- |
-| `image`、`command`、`hostname`、`cap_add` | 镜像及部分容器参数。 |
+| `image`、`hostname`、`cap_add` | 镜像及部分容器参数。 |
+| `command`、`entrypoint` | 覆盖容器启动配置，具体行为取决于版本，详见下文。 |
 | `volumes` | 支持 `source:target` 字符串或包含 `type`（`volume` 或 `bind`）、`source` 和 `target` 的对象。短格式的 `:ro` 后缀会被忽略，长格式的 `read_only: true` 会被拒绝。 |
 | `ports` | 支持 `HOST:CONTAINER`, `HOST:CONTAINER/tcp`, `HOST:CONTAINER/udp` 字符串或包含 `published`、`target`、可选 `protocol`（`tcp` 或 `udp`）及可选 `mode`（`ingress` 或 `host`）的对象。省略协议时，CapRover 会同时发布 TCP 和 UDP 端口。 |
 | `environment` | 支持标量值映射或 `KEY=value` 字符串列表。没有值的键和 null 值会被忽略。 |
 | `depends_on` | 用于确定 One-Click 部署顺序的服务名数组。 |
 | `caproverExtra` | CapRover 扩展配置，包括 `dockerfileLines`、`containerHttpPort`、`notExposeAsWebApp` 和 `websocketSupport`。 |
+
+自 CapRover 1.17.0 起，直接导入的 Compose 配置和使用 `captainVersion: 5` 的 One-Click 模板采用 Docker Compose 标准启动语义：
+
+- `command` 覆盖镜像默认的 `CMD`。
+- `entrypoint` 覆盖镜像的 `ENTRYPOINT`。
+- 两者均支持字符串或字符串列表；省略字段或使用 `null` 时继承默认值。Docker Swarm 不支持部分空值覆盖配置。
+
+使用 `captainVersion: 4` 或更早版本的 One-Click 模板保留原有行为：`command` 覆盖镜像的入口点，而 `entrypoint` 会被忽略。已部署的应用保留现有配置。
 
 - 部署逻辑根据这些配置创建 CapRover 应用，并将部分额外的 Compose 选项转换为 Docker service override。
 - 如需确认具体行为，请查看 [OneClickAppDeploymentHelper.ts](https://github.com/caprover/caprover/blob/master/src/user/oneclick/OneClickAppDeploymentHelper.ts)，并先在测试环境验证模板。
