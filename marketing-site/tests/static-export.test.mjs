@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 
 const expectedAssets = [
   "caprover-ops-runtime.webp",
@@ -68,6 +69,45 @@ async function readCatalog(locale) {
     await readFile(`../content/${locale.code}/marketing.json`, "utf8"),
   );
 }
+
+test("defaults localized homepages to dark and honors saved themes", async () => {
+  const html = await readFile("out/index.html", "utf8");
+  const script = html.match(
+    /<script id="caprover-theme-init">([\s\S]*?)<\/script>/,
+  )?.[1];
+  assert(script);
+
+  function resolveTheme(pathname, { stored = null, systemDark = false } = {}) {
+    const documentElement = { dataset: {}, style: {} };
+    runInNewContext(script, {
+      document: { documentElement },
+      localStorage: { getItem: () => stored },
+      window: {
+        location: { pathname: `${basePath}${pathname}` },
+        matchMedia: () => ({ matches: systemDark }),
+      },
+    });
+    const theme = documentElement.dataset.theme;
+    assert.equal(documentElement.style.colorScheme, theme);
+    return theme;
+  }
+
+  const homePaths = [
+    ...enabledLocales.map((locale) => localizedPath(locale, "/")),
+    `/${defaultLocale.code}/`,
+  ];
+  for (const homePath of homePaths) {
+    assert.equal(resolveTheme(homePath), "dark");
+    assert.equal(resolveTheme(`${homePath}index.html`), "dark");
+    assert.equal(resolveTheme(homePath, { stored: "light" }), "light");
+  }
+  for (const locale of enabledLocales) {
+    const comparePath = localizedPath(locale, routeManifest.comparisonHub.path);
+    assert.equal(resolveTheme(comparePath), "light");
+    assert.equal(resolveTheme(comparePath, { systemDark: true }), "dark");
+    assert.equal(resolveTheme(comparePath, { stored: "dark" }), "dark");
+  }
+});
 
 test("exports complete localized website routes", async () => {
   const defaultHtml = await readFile("out/index.html", "utf8");
