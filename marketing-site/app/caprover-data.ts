@@ -43,13 +43,14 @@ export const CURATED_ONE_CLICK_APPS: CuratedOneClickApp[] = [
   { id: "mongodb", name: "MongoDB", logo: "mongodb.svg" },
 ];
 
-export const COMPACT_FEATURED_APPS: CuratedOneClickApp[] =
-  CURATED_ONE_CLICK_APPS.slice(0, 6);
-
-const RELEASE_API_URL =
-  "https://api.github.com/repos/caprover/caprover/releases/latest";
+const REPOSITORY_API_URL = "https://api.github.com/repos/caprover/caprover";
+const GITHUB_HEADERS = {
+  Accept: "application/vnd.github+json",
+  "User-Agent": "caprover-website-build",
+};
 const ONE_CLICK_MANIFEST_URL = "https://oneclickapps.caprover.com/v4/list";
 
+let starsPromise: Promise<number> | undefined;
 let releasePromise: Promise<ReleaseInfo> | undefined;
 let catalogPromise: Promise<OneClickCatalog> | undefined;
 
@@ -86,6 +87,27 @@ function fetchJsonWithTimeout<T>(
   });
 }
 
+export function getGitHubStars(): Promise<number> {
+  starsPromise ??= (async () => {
+    const fallback = 15_200;
+    if (process.env.CAPROVER_OFFLINE_BUILD === "1") return fallback;
+
+    const payload = await fetchJsonWithTimeout<{ stargazers_count?: number }>(
+      REPOSITORY_API_URL,
+      4000,
+      GITHUB_HEADERS,
+    );
+    const count = payload?.stargazers_count;
+    return typeof count === "number" &&
+      Number.isSafeInteger(count) &&
+      count >= 0
+      ? count
+      : fallback;
+  })();
+
+  return starsPromise;
+}
+
 export function getLatestRelease(): Promise<ReleaseInfo> {
   releasePromise ??= (async () => {
     const fallback: ReleaseInfo = {
@@ -100,10 +122,7 @@ export function getLatestRelease(): Promise<ReleaseInfo> {
     const payload = await fetchJsonWithTimeout<{
       tag_name?: string;
       html_url?: string;
-    }>(RELEASE_API_URL, 4000, {
-      Accept: "application/vnd.github+json",
-      "User-Agent": "caprover-website-build",
-    });
+    }>(`${REPOSITORY_API_URL}/releases/latest`, 4000, GITHUB_HEADERS);
 
     const tag = payload?.tag_name?.trim();
     const url = payload?.html_url?.trim();

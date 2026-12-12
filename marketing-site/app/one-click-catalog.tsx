@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Image from "next/image";
+import { useMemo, useState, type ReactNode } from "react";
 import type { CuratedOneClickApp, OneClickAppEntry } from "./caprover-data";
 
 const MAX_SEARCH_RESULTS = 12;
@@ -41,12 +42,16 @@ function scoreMatch(app: OneClickAppEntry, query: string): number {
 }
 
 export function OneClickCatalog({
+  heading,
+  browseLink,
   apps,
   curated,
   assetBasePath,
   catalogUrl,
   labels,
 }: {
+  heading: ReactNode;
+  browseLink: ReactNode;
   apps: OneClickAppEntry[];
   curated: CuratedOneClickApp[];
   assetBasePath: string;
@@ -85,41 +90,46 @@ export function OneClickCatalog({
 
   return (
     <div className="one-click-catalog">
-      <div className="one-click-search-bar">
-        <label className="sr-only" htmlFor="one-click-search-input">
-          {labels.searchAriaLabel}
-        </label>
-        <svg
-          className="one-click-search-icon"
-          viewBox="0 0 20 20"
-          aria-hidden="true"
-        >
-          <circle cx="9" cy="9" r="5.75" />
-          <path d="m13.5 13.5 3.25 3.25" />
-        </svg>
-        <input
-          id="one-click-search-input"
-          type="search"
-          className="one-click-search-input"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={placeholder}
-          aria-label={labels.searchAriaLabel}
-          autoComplete="off"
-          spellCheck={false}
-        />
-        {query ? (
-          <button
-            type="button"
-            className="one-click-search-clear"
-            onClick={() => setQuery("")}
-            aria-label={labels.clearSearchAriaLabel}
+      <div className="one-click-heading">
+        {heading}
+        <div className="one-click-search-bar">
+          <label className="sr-only" htmlFor="one-click-search-input">
+            {labels.searchAriaLabel}
+          </label>
+          <svg
+            className="one-click-search-icon"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" />
-            </svg>
-          </button>
-        ) : null}
+            <circle cx="9" cy="9" r="5.75" />
+            <path d="m13.5 13.5 3.25 3.25" />
+          </svg>
+          <input
+            id="one-click-search-input"
+            type="search"
+            className="one-click-search-input"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={placeholder}
+            aria-label={labels.searchAriaLabel}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {query ? (
+            <button
+              type="button"
+              className="one-click-search-clear"
+              onClick={() => setQuery("")}
+              aria-label={labels.clearSearchAriaLabel}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+
+        {browseLink}
       </div>
 
       {searchState ? (
@@ -206,28 +216,47 @@ export function OneClickCatalog({
           )}
         </div>
       ) : (
-        <ul className="one-click-grid">
-          {curated.map(({ id, name, logo }) => (
-            <li key={id}>
-              <a
-                className="one-click-app-tile"
-                href={`${CATALOG_REPO_BASE}/${encodeURIComponent(id)}.yml`}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                <span className="one-click-icon-tile" aria-hidden="true">
-                  <img
-                    src={`${assetBasePath}/one-click/${logo}`}
-                    width={28}
-                    height={28}
-                    alt=""
-                  />
-                </span>
-                <span className="one-click-app-name">{name}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="one-click-map">
+          <div className="one-click-hub" aria-hidden="true">
+            <svg viewBox="0 0 100 400" preserveAspectRatio="none">
+              {[50, 150, 250, 350].map((y) => (
+                <path
+                  key={y}
+                  d={`M0 ${y} C30 ${y} 30 200 50 200 S70 ${y} 100 ${y}`}
+                />
+              ))}
+            </svg>
+            <Image
+              unoptimized
+              src={`${assetBasePath}/caprover-logo.png`}
+              width={48}
+              height={48}
+              alt=""
+            />
+          </div>
+          <ul className="one-click-grid">
+            {curated.map(({ id, name, logo }) => (
+              <li key={id}>
+                <a
+                  className="one-click-app-tile"
+                  href={`${CATALOG_REPO_BASE}/${encodeURIComponent(id)}.yml`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <span className="one-click-icon-tile" aria-hidden="true">
+                    <img
+                      src={`${assetBasePath}/one-click/${logo}`}
+                      width={28}
+                      height={28}
+                      alt=""
+                    />
+                  </span>
+                  <span className="one-click-app-name">{name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

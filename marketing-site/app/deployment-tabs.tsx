@@ -1,78 +1,25 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
-
-const ROTATION_MS = 4_000;
-const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
-function subscribeToMotion(onChange: () => void) {
-  const query = window.matchMedia(MOTION_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 type DeploymentMethod = {
   id: string;
   label: string;
-  summary: string;
+  icon: ReactNode;
   preview: ReactNode;
 };
 
 export function DeploymentTabs({
   title,
-  footer,
+  eyebrow,
   methods,
 }: {
   title: string;
-  footer: ReactNode;
+  eyebrow: string;
   methods: DeploymentMethod[];
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [interacted, setInteracted] = useState(false);
-  const [hovering, setHovering] = useState(false);
-  const [inView, setInView] = useState(false);
-  const section = useRef<HTMLElement>(null);
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
-  const reducedMotion = useSyncExternalStore(
-    subscribeToMotion,
-    () => window.matchMedia(MOTION_QUERY).matches,
-    () => false,
-  );
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      setInView(entry.isIntersecting);
-    });
-    if (section.current) observer.observe(section.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (interacted || reducedMotion || hovering || !inView) return;
-    const timeout = window.setTimeout(() => {
-      setActiveIndex((index) => (index + 1) % methods.length);
-    }, ROTATION_MS);
-    return () => window.clearTimeout(timeout);
-  }, [
-    activeIndex,
-    hovering,
-    inView,
-    interacted,
-    methods.length,
-    reducedMotion,
-  ]);
-
-  function select(index: number) {
-    setInteracted(true);
-    setActiveIndex(index);
-  }
 
   function handleTabKeys(
     event: KeyboardEvent<HTMLButtonElement>,
@@ -80,6 +27,8 @@ export function DeploymentTabs({
   ) {
     const last = methods.length - 1;
     const destinations: Record<string, number> = {
+      ArrowRight: (index + 1) % methods.length,
+      ArrowLeft: (index + last) % methods.length,
       ArrowDown: (index + 1) % methods.length,
       ArrowUp: (index + last) % methods.length,
       Home: 0,
@@ -88,66 +37,59 @@ export function DeploymentTabs({
     const next = destinations[event.key];
     if (typeof next !== "number") return;
     event.preventDefault();
-    select(next);
+    setActiveIndex(next);
     tabButtons.current[next]?.focus();
   }
 
   return (
     <section
-      ref={section}
+      id="deploy"
       className="deployment-examples shell"
       aria-labelledby="deployment-examples-title"
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setHovering(true);
-      }}
-      onPointerLeave={() => setHovering(false)}
     >
+      <p className="deployment-eyebrow">{eyebrow}</p>
       <h2 id="deployment-examples-title">{title}</h2>
-      <div className="deployment-tab-layout">
-        <div
-          className="deployment-tab-list"
-          role="tablist"
-          aria-orientation="vertical"
-          aria-labelledby="deployment-examples-title"
-          onFocus={() => setInteracted(true)}
-        >
-          {methods.map(({ id, label, summary }, index) => (
-            <button
-              ref={(button) => {
-                tabButtons.current[index] = button;
-              }}
-              key={id}
-              id={`deployment-tab-${id}`}
-              type="button"
-              role="tab"
-              aria-selected={index === activeIndex}
-              aria-controls={`deployment-panel-${id}`}
-              tabIndex={index === activeIndex ? 0 : -1}
-              onClick={() => select(index)}
-              onKeyDown={(event) => handleTabKeys(event, index)}
-            >
-              <span>{label}</span>
-              <small>{summary}</small>
-            </button>
-          ))}
-        </div>
-        <div className="deployment-preview" onFocus={() => setInteracted(true)}>
-          {methods.map(({ id, preview }, index) => (
-            <div
-              key={id}
-              id={`deployment-panel-${id}`}
-              role="tabpanel"
-              aria-labelledby={`deployment-tab-${id}`}
-              aria-hidden={index !== activeIndex}
-              inert={index !== activeIndex}
-              tabIndex={index === activeIndex ? 0 : -1}
-            >
-              {preview}
-            </div>
-          ))}
-        </div>
+      <div
+        className="deployment-tab-list"
+        role="tablist"
+        aria-orientation="horizontal"
+        aria-labelledby="deployment-examples-title"
+      >
+        {methods.map(({ id, label, icon }, index) => (
+          <button
+            ref={(button) => {
+              tabButtons.current[index] = button;
+            }}
+            key={id}
+            id={`deployment-tab-${id}`}
+            type="button"
+            role="tab"
+            aria-selected={index === activeIndex}
+            aria-controls={`deployment-panel-${id}`}
+            tabIndex={index === activeIndex ? 0 : -1}
+            onClick={() => setActiveIndex(index)}
+            onKeyDown={(event) => handleTabKeys(event, index)}
+          >
+            {icon}
+            {label}
+          </button>
+        ))}
       </div>
-      {footer}
+      <div className="deployment-preview">
+        {methods.map(({ id, preview }, index) => (
+          <div
+            key={id}
+            id={`deployment-panel-${id}`}
+            role="tabpanel"
+            aria-labelledby={`deployment-tab-${id}`}
+            aria-hidden={index !== activeIndex}
+            inert={index !== activeIndex}
+            tabIndex={index === activeIndex ? 0 : -1}
+          >
+            {preview}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
