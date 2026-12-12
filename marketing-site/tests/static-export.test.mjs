@@ -137,17 +137,69 @@ test("exports complete localized website routes", async () => {
     assert.match(homepage, /id="caprover-theme-init"/);
     assert.match(homepage, /class="theme-toggle"/);
     assert.match(homepage, /class="skip-link"/);
-    assert.match(homepage, /class="code-block-footer-status"/);
-    assert(
-      homepage.includes(catalog["homepage.deploymentExamples.deployConfirm"]),
-    );
-    assert.match(homepage, /<ul class="featured-apps">/);
     assert.match(
       homepage,
-      /id="one-click-apps"[\s\S]*id="app-controls-title"[\s\S]*id="deployment-examples-title"/,
+      /class="hero shell"[\s\S]*class="capability-strip"[\s\S]*id="deployment-examples-title"[\s\S]*class="ram-budget"[\s\S]*id="one-click-apps"[\s\S]*id="app-controls-title"/,
     );
+    const github = "https://github.com/caprover/caprover";
+    const header = homepage.match(/<header[\s\S]*?<\/header>/)?.[0];
+    assert(header?.includes(`class="github-stars" href="${github}"`));
+    const stars = header.match(
+      /class="github-count">[\s\S]*?<\/svg>([^<]+)/,
+    )?.[1];
+    assert.match(stars, /^\d+(?:[.,]\d)?k?$/);
+    const strip = homepage.match(/class="capability-strip"[\s\S]*?<\/ul>/)?.[0];
+    assert(strip);
+    assert.deepEqual(
+      Array.from(strip.matchAll(/<strong>(.*?)<\/strong>/g), (m) => m[1]),
+      [stars, "300+", "1 GiB", catalog["homepage.proofs.openSource"]],
+    );
+    assert.deepEqual(
+      Array.from(strip.matchAll(/href="([^"]+)"/g), (m) => m[1]),
+      [github, "#one-click-apps", "#memory", `${github}/blob/master/LICENSE`],
+    );
+
+    const deployment = homepage.match(
+      /<section id="deploy"[\s\S]*?<\/section>/,
+    )?.[0];
+    assert(deployment?.includes(catalog["homepage.deploymentExamples.title"]));
+    const guides = {
+      cli: "deployments/cli",
+      git: "deployments/git",
+      image: "deployments",
+      compose: "deployments/other/docker-compose",
+      staticSite: "guides/static-react",
+    };
+    assert.deepEqual(
+      Array.from(
+        deployment.matchAll(/id="deployment-tab-(\w+)"/g),
+        (m) => m[1],
+      ),
+      Object.keys(guides),
+    );
+    for (const [method, slug] of Object.entries(guides)) {
+      const tab = deployment
+        .split(`id="deployment-tab-${method}"`)[1]
+        .split("</button>")[0];
+      assert(tab.includes(`aria-selected="${method === "cli"}"`));
+      assert(
+        tab.includes(catalog[`homepage.deploymentExamples.${method}.label`]),
+      );
+      const panel = deployment
+        .split(`id="deployment-panel-${method}"`)[1]
+        .split('id="deployment-panel-')[0];
+      assert(
+        panel.includes(
+          `href="https://caprover.com${locale.pathPrefix}/docs/${slug}"`,
+        ),
+      );
+      assert(
+        panel.includes(catalog[`homepage.deploymentExamples.${method}.title`]),
+      );
+      assert.match(panel, /class="copy-button"/);
+      assert.match(panel, /class="code-block-note"/);
+    }
     assert(homepage.includes(catalog["homepage.oneClick.title"]));
-    assert(homepage.includes(catalog["homepage.deploymentExamples.workflows"]));
     assert.doesNotMatch(homepage, /deployment-playback|workflow-grid/);
     assert.match(homepage, /Dockerfile/);
     assert.match(homepage, /CI\/CD/);
@@ -203,11 +255,6 @@ test("exports complete localized website routes", async () => {
     assert(
       !homepage.includes(
         `href="${basePath}${localizedPath(locale, routeManifest.comparisonHub.path)}"`,
-      ),
-    );
-    assert(
-      homepage.includes(
-        `href="https://caprover.com${locale.pathPrefix}/docs/deployments"`,
       ),
     );
     for (const targetLocale of enabledLocales) {
