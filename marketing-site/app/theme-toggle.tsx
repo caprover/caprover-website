@@ -1,34 +1,24 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-import { THEME_STORAGE_KEY } from "./theme-script";
+import { useSyncExternalStore } from "react";
+import { HOMEPAGE_DEFAULT_THEME, THEME_STORAGE_KEY } from "./theme-script";
 
 const THEME_EVENT = "caprover-theme-change";
 
 type ThemeMode = "light" | "dark";
 
 function readDomTheme(): ThemeMode {
-  if (typeof document === "undefined") return "light";
   const attr = document.documentElement.dataset.theme;
-  if (attr === "dark" || attr === "light") return attr;
-  if (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-color-scheme: dark)").matches
-  ) {
-    return "dark";
-  }
-  return "light";
+  return attr === "dark" || attr === "light" ? attr : HOMEPAGE_DEFAULT_THEME;
 }
 
-function applyTheme(theme: ThemeMode, persist: boolean) {
+function applyTheme(theme: ThemeMode) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
-  if (persist) {
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Theme still switches for the current page session if storage is blocked.
-    }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Theme still switches for the current page session if storage is blocked.
   }
   window.dispatchEvent(new Event(THEME_EVENT));
 }
@@ -62,22 +52,8 @@ export function ThemeToggle({
   const theme = useSyncExternalStore<ThemeMode>(
     subscribeTheme,
     readDomTheme,
-    () => "light",
+    () => HOMEPAGE_DEFAULT_THEME,
   );
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onMediaChange = (event: MediaQueryListEvent) => {
-      let stored: string | null = null;
-      try {
-        stored = localStorage.getItem(THEME_STORAGE_KEY);
-      } catch {}
-      if (stored === "dark" || stored === "light") return;
-      applyTheme(event.matches ? "dark" : "light", false);
-    };
-    media.addEventListener("change", onMediaChange);
-    return () => media.removeEventListener("change", onMediaChange);
-  }, []);
 
   const isDark = theme === "dark";
   const nextTheme: ThemeMode = isDark ? "light" : "dark";
@@ -90,7 +66,7 @@ export function ThemeToggle({
       aria-label={labels.ariaLabel}
       aria-pressed={isDark}
       title={title}
-      onClick={() => applyTheme(nextTheme, true)}
+      onClick={() => applyTheme(nextTheme)}
     >
       <svg
         className="theme-icon theme-icon-sun"
