@@ -13,6 +13,7 @@ import {
 import type { CopyButtonLabels } from "./copy-button";
 import { DemoPasswordCopy } from "./demo-password-copy";
 import { DeploymentTabs } from "./deployment-tabs";
+import { FluxRibbon } from "./flux-ribbon";
 import { DEFAULT_LOCALE, docsUrl, type Locale } from "../i18n/config";
 import { getMessages, messageList, type Messages } from "../i18n/messages";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -212,64 +213,54 @@ function SlackIcon() {
   );
 }
 
-function HeroSpecimen({ messages }: { messages: HomeMessages["hero"] }) {
+function HeroTerminal() {
   return (
-    <div className="hero-specimen">
-      <figure className="hero-dashboard-frame">
-        <div className="specimen-bar">
-          <span className="specimen-bar-title">
-            <span className="specimen-status-dot" aria-hidden="true" />
-            {messages.specimenDashboardLabel}
-          </span>
-          <code className="specimen-bar-meta">captain.apps.example.com</code>
-        </div>
-        <div className="hero-dashboard-surface">
-          <img
-            src={asset("/caprover-hero-dashboard.webp")}
-            width={1420}
-            height={778}
-            alt={messages.deploymentAlt}
-            fetchPriority="high"
-          />
-        </div>
-      </figure>
+    <pre className="hero-terminal-pre">
+      <code>
+        <span className="term-line">
+          <span className="terminal-prompt" aria-hidden="true">
+            $
+          </span>{" "}
+          <span className="term-cmd">caprover deploy -a web-api -b main</span>
+        </span>
+        <span className="term-line term-muted">
+          {"  "}Using ./captain-definition (Dockerfile)
+        </span>
+        <span className="term-line term-muted">
+          {"  "}Building img-captain--web-api:14 on VPS...
+        </span>
+        <span className="term-line term-success">
+          ✓ Swarm service srv-captain--web-api updated
+        </span>
+        <span className="term-line term-success">
+          ✓ Live at https://api.example.com
+        </span>
+      </code>
+    </pre>
+  );
+}
 
-      <div
-        className="hero-terminal-frame"
-        role="region"
-        aria-label={messages.specimenTerminalAriaLabel}
-      >
-        <div className="specimen-bar">
-          <span className="specimen-bar-title">
-            {messages.specimenTerminalLabel}
-          </span>
-          <code className="specimen-bar-meta">~/web-api</code>
-        </div>
-        <pre className="hero-terminal-pre">
-          <code>
-            <span className="term-line">
-              <span className="terminal-prompt" aria-hidden="true">
-                $
-              </span>{" "}
-              <span className="term-cmd">
-                caprover deploy -a web-api -b main
-              </span>
-            </span>
-            <span className="term-line term-muted">
-              {"  "}Using ./captain-definition (Dockerfile)
-            </span>
-            <span className="term-line term-muted">
-              {"  "}Building img-captain--web-api:14 on VPS...
-            </span>
-            <span className="term-line term-success">
-              ✓ Swarm service srv-captain--web-api updated
-            </span>
-            <span className="term-line term-success">
-              ✓ Live at https://api.example.com
-            </span>
-          </code>
-        </pre>
-      </div>
+function HomeActions({
+  docs,
+  labels,
+}: {
+  docs: string;
+  labels: Pick<HomeMessages["hero"], "getStarted" | "liveDemo">;
+}) {
+  return (
+    <div className="actions">
+      <a className="primary" href={docs}>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="m3 5 5 5-5 5m8 0h6" />
+        </svg>
+        {labels.getStarted}
+      </a>
+      <a className="secondary" href={LIVE_DEMO}>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M5 4a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 5 16Z" />
+        </svg>
+        {labels.liveDemo}
+      </a>
     </div>
   );
 }
@@ -448,8 +439,10 @@ function DeploymentExamples({
           summary: worker.summary,
           preview: (
             <>
-              <h3>{worker.title}</h3>
-              <p>{worker.description}</p>
+              <div>
+                <h3>{worker.title}</h3>
+                <p>{worker.description}</p>
+              </div>
               <CodeBlock
                 className="deployment-code-block"
                 label="Dockerfile"
@@ -473,8 +466,10 @@ function DeploymentExamples({
           summary: staticSite.summary,
           preview: (
             <>
-              <h3>{staticSite.title}</h3>
-              <p>{staticSite.description}</p>
+              <div>
+                <h3>{staticSite.title}</h3>
+                <p>{staticSite.description}</p>
+              </div>
               <CodeBlock
                 className="deployment-code-block"
                 label="Dockerfile"
@@ -498,8 +493,10 @@ function DeploymentExamples({
           summary: compose.summary,
           preview: (
             <>
-              <h3>{compose.title}</h3>
-              <p>{compose.description}</p>
+              <div>
+                <h3>{compose.title}</h3>
+                <p>{compose.description}</p>
+              </div>
               <CodeBlock
                 className="deployment-code-block"
                 label="compose.yaml"
@@ -520,8 +517,10 @@ function DeploymentExamples({
           summary: catalog.summary,
           preview: (
             <>
-              <h3>{catalog.title}</h3>
-              <p>{catalog.description}</p>
+              <div>
+                <h3>{catalog.title}</h3>
+                <p>{catalog.description}</p>
+              </div>
               <FeaturedApps />
             </>
           ),
@@ -547,22 +546,23 @@ function OneClickApps({
       className="one-click-showcase shell"
       aria-labelledby="one-click-title"
     >
-      <div className="one-click-heading">
-        <div>
-          <h2 id="one-click-title">{messages.title}</h2>
-          <p className="one-click-subtitle">{subtitle}</p>
-        </div>
-        <a
-          className="catalog-link text-link"
-          href={ONE_CLICK_CATALOG_URL}
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          <InlineArrowLabel text={browseLabel} />
-        </a>
-      </div>
-
       <OneClickCatalog
+        heading={
+          <>
+            <h2 id="one-click-title">{messages.title}</h2>
+            <p className="one-click-subtitle">{subtitle}</p>
+          </>
+        }
+        browseLink={
+          <a
+            className="catalog-link text-link"
+            href={ONE_CLICK_CATALOG_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            <InlineArrowLabel text={browseLabel} />
+          </a>
+        }
         apps={catalog.apps}
         curated={CURATED_ONE_CLICK_APPS}
         assetBasePath={asset("")}
@@ -691,40 +691,32 @@ export async function HomePage({
 
       <main lang={locale} id="main-content" tabIndex={-1}>
         <section className="hero shell">
+          <FluxRibbon mark={asset("/flux-mark.svg")} />
           <div className="hero-copy">
-            <a
-              className="hero-release-link"
-              href={release.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label={formatMessage(messages.hero.releaseLinkAriaLabel, {
-                tag: release.tag,
-              })}
-            >
-              <span className="hero-release-dot" aria-hidden="true" />
-              <span className="hero-release-tag">{release.tag}</span>
-              <span className="hero-release-sep" aria-hidden="true">
-                ·
-              </span>
-              <span>{messages.hero.eyebrow}</span>
-              <ArrowIcon className="hero-release-arrow" />
-            </a>
-
             <h1>
-              {messages.hero.titleLine1}
-              <br />
-              {messages.hero.titleLine2}
+              <span>{messages.hero.titleLine1}</span>{" "}
+              <span>{messages.hero.titleLine2}</span>
             </h1>
             <p className="hero-text">{messages.hero.description}</p>
-            <div className="hero-cta-group">
-              <div className="actions">
-                <a className="primary" href={docs}>
-                  {messages.hero.getStarted} <ArrowIcon />
-                </a>
-                <a className="secondary" href={LIVE_DEMO}>
-                  {messages.hero.liveDemo}
-                </a>
-              </div>
+            <HomeActions docs={docs} labels={messages.hero} />
+            <div className="hero-details">
+              <a
+                className="hero-release-link"
+                href={release.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={formatMessage(messages.hero.releaseLinkAriaLabel, {
+                  tag: release.tag,
+                })}
+              >
+                <span className="hero-release-dot" aria-hidden="true" />
+                <span className="hero-release-tag">{release.tag}</span>
+                <span className="hero-release-sep" aria-hidden="true">
+                  ·
+                </span>
+                <span>{messages.hero.eyebrow}</span>
+                <ArrowIcon className="hero-release-arrow" />
+              </a>
               <DemoPasswordCopy
                 label={messages.hero.demoPasswordLabel}
                 password="captain42"
@@ -733,7 +725,19 @@ export async function HomePage({
               />
             </div>
           </div>
-          <HeroSpecimen messages={messages.hero} />
+          <OperationsShowcase
+            title={messages.operations.title}
+            switcherAriaLabel={messages.operations.switcherAriaLabel}
+            tour={messages.operations.tour}
+            items={operationsItems}
+            terminalLabel={messages.hero.specimenTerminalLabel}
+            terminalAriaLabel={messages.hero.specimenTerminalAriaLabel}
+            dashboardLabel={messages.hero.specimenDashboardLabel}
+            dashboardSrc={asset("/caprover-hero-dashboard.webp")}
+            dashboardAlt={messages.hero.deploymentAlt}
+            mark={<Mark />}
+            terminal={<HeroTerminal />}
+          />
         </section>
 
         <CapabilityProofSection messages={messages} />
@@ -788,30 +792,12 @@ export async function HomePage({
           locale={locale}
         />
 
-        <section
-          className="operations-section shell"
-          id="features"
-          aria-labelledby="operations-title"
-        >
-          <h2 id="operations-title">{messages.operations.title}</h2>
-          <OperationsShowcase
-            switcherAriaLabel={messages.operations.switcherAriaLabel}
-            items={operationsItems}
-          />
-        </section>
-
-        <section className="final-cta shell">
-          <div>
+        <section className="final-cta">
+          <FluxRibbon />
+          <div className="shell">
             <h2>{messages.finalCta.title}</h2>
             <p>{messages.finalCta.description}</p>
-            <div className="actions">
-              <a className="primary" href={docs}>
-                {messages.finalCta.getStarted} <ArrowIcon />
-              </a>
-              <a className="secondary" href={LIVE_DEMO}>
-                {messages.finalCta.liveDemo}
-              </a>
-            </div>
+            <HomeActions docs={docs} labels={messages.finalCta} />
           </div>
         </section>
 

@@ -80,6 +80,8 @@ export function DeploymentTabs({
   ) {
     const last = methods.length - 1;
     const destinations: Record<string, number> = {
+      ArrowRight: (index + 1) % methods.length,
+      ArrowLeft: (index + last) % methods.length,
       ArrowDown: (index + 1) % methods.length,
       ArrowUp: (index + last) % methods.length,
       Home: 0,
@@ -107,7 +109,7 @@ export function DeploymentTabs({
         <div
           className="deployment-tab-list"
           role="tablist"
-          aria-orientation="vertical"
+          aria-orientation="horizontal"
           aria-labelledby="deployment-examples-title"
           onFocus={() => setInteracted(true)}
         >

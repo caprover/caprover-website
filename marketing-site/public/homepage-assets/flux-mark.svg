@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 144">
+  <!-- The three strokes of graphics/logo.svg, simplified for the hero. -->
+  <defs>
+    <linearGradient id="plume" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#f6fffc"/>
+      <stop offset=".18" stop-color="#8dffda"/>
+      <stop offset=".4" stop-color="#14f5bc"/>
+      <stop offset=".84" stop-color="#0aaba7"/>
+      <stop offset="1" stop-color="#a7fff2"/>
+    </linearGradient>
+    <linearGradient id="wing" x2=".6" y2="1">
+      <stop stop-color="#f1fffc"/>
+      <stop offset=".29" stop-color="#73ffdd"/>
+      <stop offset=".72" stop-color="#25cfca"/>
+      <stop offset="1" stop-color="#1b92b3"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#plume)" d="M35 3C61 5 87 17 91 28C94 39 84 38 73 35C52 28 34 21 33 35C31 53 60 73 62 94C65 114 51 128 36 141C53 119 48 99 33 82C18 65 1 46 5 30C9 14 26 15 49 15C60 15 48 9 35 3Z"/>
+  <path fill="url(#wing)" d="M61 122C73 97 72 83 57 66C48 56 41 49 41 41C41 33 48 32 55 38C70 50 81 70 79 86C78 101 69 114 61 122Z"/>
+  <path fill="url(#wing)" d="M84 81C87 65 82 59 76 50C71 42 77 38 84 44C94 52 91 66 84 81Z"/>
+</svg>

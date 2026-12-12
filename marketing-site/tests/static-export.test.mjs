@@ -8,6 +8,7 @@ const expectedAssets = [
   "caprover-ops-rollback.webp",
   "caprover-ops-https.webp",
   "caprover-hero-dashboard.webp",
+  "flux-mark.svg",
   "caprover-logo.png",
   "slack-icon.png",
   "one-click/postgres.svg",
@@ -172,6 +173,11 @@ test("exports complete localized website routes", async () => {
     assert.match(hero, /captain42/);
     assert.match(hero, /caprover-hero-dashboard\.webp/);
     assert.match(hero, /class="hero-terminal-frame"/);
+    assert.match(hero, /<dialog[^>]*class="operations-dialog"/);
+    for (const view of ["deploy", "https", "runtime", "rollback"]) {
+      assert(hero.includes(catalog[`homepage.operations.tour.${view}`]));
+    }
+    assert(homepage.includes('href="https://opencollective.com/caprover"'));
     assert.match(hero, /caprover deploy -a web-api -b main/);
     assert.match(hero, /srv-captain--web-api/);
     assert.doesNotMatch(
