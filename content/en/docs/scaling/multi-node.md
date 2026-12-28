@@ -1,4 +1,4 @@
----
+---foinke Boubacar 
 id: multi-node
 title: Set Up a Multi-Node Cluster
 slug: /scaling/multi-node
